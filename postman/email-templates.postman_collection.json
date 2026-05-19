@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "email-templates-collection",
+    "name": "Hayzee152 - Email Templates Module",
+    "description": "Postman collection for Email Templates Management (Admin Only)\n\nHow to use:\n1) Login as Admin to get accessToken\n2) Set accessToken in collection variables\n3) Use GET requests to view current templates\n4) Use PATCH requests to update templates\n\nNote: All endpoints require Admin role authentication.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('baseUrl')) {",
+          "  pm.collectionVariables.set('baseUrl', 'http://localhost:3000');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Email Templates",
+      "item": [
+        {
+          "name": "Get Welcome Email Template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/welcome-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "welcome-email"]
+            },
+            "description": "Get current welcome email template. Sent to users after registration."
+          }
+        },
+        {
+          "name": "Update Welcome Email Template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Welcome to NursePrep Pro - Start Your Journey!\",\n  \"htmlContent\": \"<html><body style='font-family: Arial, sans-serif; background-color: #f5f5f5;'><div style='max-width: 600px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px;'><h1 style='color: #007bff;'>স্বাগতম {{user_name}}!</h1><p>আপনার NursePrep Pro account সফলভাবে তৈরি হয়েছে।</p><p>এখনই শুরু করতে আপনার dashboard ভিজিট করুন:</p><p><a href='{{dashboard_url}}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;'>Dashboard এ যান</a></p><p>কোনো সাহায্যের জন্য যোগাযোগ করুন: <a href='mailto:{{support_email}}'>{{support_email}}</a></p><p>শুভেচ্ছা,<br/>NursePrep Pro Team</p></div></body></html>\",\n  \"textContent\": \"স্বাগতম {{user_name}}!\\n\\nআপনার NursePrep Pro account সফলভাবে তৈরি হয়েছে।\\n\\nDashboard: {{dashboard_url}}\\n\\nসাহায্যের জন্য: {{support_email}}\\n\\nশুভেচ্ছা,\\nNursePrep Pro Team\",\n  \"description\": \"Sent to new users immediately after registration\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/welcome-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "welcome-email"]
+            },
+            "description": "Update welcome email template with custom content."
+          }
+        },
+        {
+          "name": "Get Password Reset Email Template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/password-reset-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "password-reset-email"]
+            },
+            "description": "Get current password reset email template. Sent when user requests password reset."
+          }
+        },
+        {
+          "name": "Update Password Reset Email Template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Password Reset Request - NursePrep Pro\",\n  \"htmlContent\": \"<html><body style='font-family: Arial, sans-serif; background-color: #f5f5f5;'><div style='max-width: 600px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px;'><h1>Password Reset</h1><p>হ্যালো {{user_name}},</p><p>আপনি আপনার password reset করার জন্য request করেছেন।</p><p>নিচের OTP ব্যবহার করুন:</p><div style='background: #f9f9f9; padding: 20px; text-align: center; font-size: 30px; font-weight: bold; letter-spacing: 5px; color: #333;'>{{reset_link}}</div><p><strong>এই OTP {{reset_limit}} এর জন্য valid।</strong></p><p>যদি আপনি এই request না করে থাকেন, তাহলে ignore করুন।</p><p>সাহায্যের জন্য: <a href='mailto:{{support_email}}'>{{support_email}}</a></p></div></body></html>\",\n  \"textContent\": \"Password Reset Request\\n\\nহ্যালো {{user_name}},\\n\\nআপনার password reset OTP: {{reset_link}}\\n\\nএই OTP {{reset_limit}} এর জন্য valid।\\n\\nসাহায্যের জন্য: {{support_email}}\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/password-reset-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "password-reset-email"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment Failed Email Template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/payment-failed-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "payment-failed-email"]
+            },
+            "description": "Get current payment failed email template. Sent when subscription payment fails."
+          }
+        },
+        {
+          "name": "Update Payment Failed Email Template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Payment Failed - Action Required\",\n  \"htmlContent\": \"<html><body style='font-family: Arial, sans-serif; background-color: #f5f5f5;'><div style='max-width: 600px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px;'><h1 style='color: #d32f2f;'>Payment Failed</h1><p>হ্যালো {{user_name}},</p><p>দুঃখিত, আপনার {{subscription_plan}} plan এর payment ({{DOLLAR_SIGN}}{{amount}}) সফল হয়নি।</p><p>সমস্যার কারণ হতে পারে:<ul><li>পর্যাপ্ত balance নেই</li><li>Card expired</li><li>Card issuer decline করেছে</li></ul></p><p>অনুগ্রহ করে আবার চেষ্টা করুন:</p><p><a href='{{retry_url}}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;'>Payment Retry করুন</a></p><p>সাহায্যের জন্য: <a href='mailto:{{support_email}}'>{{support_email}}</a></p></div></body></html>\",\n  \"textContent\": \"Payment Failed\\n\\nহ্যালো {{user_name}},\\n\\nআপনার {{subscription_plan}} payment ({{DOLLAR_SIGN}}{{amount}}) সফল হয়নি।\\n\\nRetry করুন: {{retry_url}}\\n\\nসাহায্য: {{support_email}}\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/payment-failed-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "payment-failed-email"]
+            }
+          }
+        },
+        {
+          "name": "Get Trial End Email Template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/trail-end-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "trail-end-email"]
+            },
+            "description": "Get current trial end email template. Sent 48 hours before subscription ends."
+          }
+        },
+        {
+          "name": "Update Trial End Email Template",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"Your Subscription Ends Soon - Renew Now!\",\n  \"htmlContent\": \"<html><body style='font-family: Arial, sans-serif; background-color: #f5f5f5;'><div style='max-width: 600px; margin: 0 auto; background-color: white; padding: 20px; border-radius: 8px;'><h1 style='color: #ff9800;'>আপনার Subscription শেষ হয়ে যাচ্ছে</h1><p>হ্যালো {{user_name}},</p><p>আপনার {{subscription_plan}} subscription <strong>{{end_date}}</strong> তারিখে শেষ হবে।</p><p>NursePrep Pro এর সব features ব্যবহার চালিয়ে যেতে এখনই renew করুন:</p><p><a href='{{renewal_url}}' style='background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;'>Subscription Renew করুন</a></p><p>কোনো প্রশ্ন থাকলে যোগাযোগ করুন: <a href='mailto:{{support_email}}'>{{support_email}}</a></p><p>ধন্যবাদ,<br/>NursePrep Pro Team</p></div></body></html>\",\n  \"textContent\": \"আপনার Subscription শেষ হয়ে যাচ্ছে\\n\\nহ্যালো {{user_name}},\\n\\nআপনার {{subscription_plan}} subscription {{end_date}} তারিখে শেষ হবে।\\n\\nRenew করুন: {{renewal_url}}\\n\\nযোগাযোগ: {{support_email}}\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/email-templates/trail-end-email",
+              "host": ["{{baseUrl}}"],
+              "path": ["email-templates", "trail-end-email"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication (for testing)",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.access_token) {",
+                  "        pm.collectionVariables.set('accessToken', jsonData.data.access_token);",
+                  "        console.log('Access token saved:', jsonData.data.access_token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@nurseprep.com\",\n  \"password\": \"your_admin_password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as admin to get access token. Update email and password with actual admin credentials."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
