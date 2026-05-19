@@ -1,0 +1,662 @@
+{
+  "info": {
+    "_postman_id": "f4f07fb0-0d4e-43eb-afc7-3a3a9b0f6d60",
+    "name": "Hayzee152 - Practice Module",
+    "description": "Postman collection for the Practice module endpoints implemented in NestJS.\n\nHow to use:\n1) Set baseUrl and accessToken variables.\n2) Run Setup and Topics to get difficulty/category/topic ids.\n3) Optionally run Exams to get an examId.\n4) Start a practice or exam session.\n5) Save answers with sessionQuestionId, then submit and review the report/trends.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('baseUrl')) {",
+          "  pm.collectionVariables.set('baseUrl', 'http://localhost:3000');",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Practice - Setup",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "dashboard"
+              ]
+            },
+            "description": "Returns the practice home dashboard data for welcome, summary, personalized path, and daily progress."
+          }
+        },
+        {
+          "name": "Get Daily Progress",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/daily-progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "daily-progress"
+              ]
+            },
+            "description": "Returns the Daily Progress screen payload including circular progress, streak, weekly chart, goal settings, and resume-session summary."
+          }
+        },
+        {
+          "name": "Check Resume Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/resume-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "resume-session"
+              ]
+            },
+            "description": "hello Checks whether the user has any resumable in-progress practice session and returns summary data if present."
+          }
+        },
+        {
+          "name": "Get Resume Session Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/resume-session/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "resume-session",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Returns the full question payload for a resumable in-progress session."
+          }
+        },
+        {
+          "name": "Update Daily Goal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"target_questions\": 50\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/practice/daily-goal",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "daily-goal"
+              ]
+            },
+            "description": "Updates the user's daily question target for the Daily Progress screen."
+          }
+        },
+        {
+          "name": "Get Setup Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/setup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "setup"
+              ]
+            },
+            "description": "Returns difficulty levels and dynamic category cards for the current user's license."
+          }
+        },
+        {
+          "name": "Get Topics By Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/topics?category_id={{categoryId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "topics"
+              ],
+              "query": [
+                {
+                  "key": "category_id",
+                  "value": "{{categoryId}}"
+                }
+              ]
+            },
+            "description": "Returns topics linked to the selected category and current user's license."
+          }
+        },
+        {
+          "name": "Get Available Exams",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/exams?page=1&limit=10&category_id={{categoryId}}&topic_id={{topicId}}&difficulty_id={{difficultyId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "exams"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "category_id",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "topic_id",
+                  "value": "{{topicId}}"
+                },
+                {
+                  "key": "difficulty_id",
+                  "value": "{{difficultyId}}"
+                }
+              ]
+            },
+            "description": "Returns dynamic exams filtered by category, topic, and difficulty."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Practice - Sessions",
+      "item": [
+        {
+          "name": "Start Practice Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Practice session started', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const payload = json.data || json;",
+                  "  if (payload && payload.id) {",
+                  "    pm.collectionVariables.set('sessionId', payload.id);",
+                  "  }",
+                  "  if (payload && payload.questions && payload.questions.length) {",
+                  "    pm.collectionVariables.set('sessionQuestionId', payload.questions[0].session_question_id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"practice\",\n  \"category_id\": \"{{categoryId}}\",\n  \"topic_id\": \"{{topicId}}\",\n  \"difficulty_id\": \"{{difficultyId}}\",\n  \"question_count\": 25,\n  \"randomize\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions"
+              ]
+            },
+            "description": "Starts a practice-mode session using dynamic category/topic/difficulty filters."
+          }
+        },
+        {
+          "name": "Start Exam Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Exam session started', function () {",
+                  "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const payload = json.data || json;",
+                  "  if (payload && payload.id) {",
+                  "    pm.collectionVariables.set('sessionId', payload.id);",
+                  "  }",
+                  "  if (payload && payload.questions && payload.questions.length) {",
+                  "    pm.collectionVariables.set('sessionQuestionId', payload.questions[0].session_question_id);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"exam\",\n  \"category_id\": \"{{categoryId}}\",\n  \"topic_id\": \"{{topicId}}\",\n  \"difficulty_id\": \"{{difficultyId}}\",\n  \"exam_id\": \"{{examId}}\",\n  \"randomize\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions"
+              ]
+            },
+            "description": "Starts an exam-mode session from an existing dynamic exam."
+          }
+        },
+        {
+          "name": "Get Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Returns the active session payload with ordered questions and options."
+          }
+        },
+        {
+          "name": "Save Answer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selected_answers\": [\"A\", \"C\"]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions/{{sessionId}}/questions/{{sessionQuestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions",
+                "{{sessionId}}",
+                "questions",
+                "{{sessionQuestionId}}"
+              ]
+            },
+            "description": "Saves a single-question answer. Supports multiple selected options."
+          }
+        },
+        {
+          "name": "Submit Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions/{{sessionId}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions",
+                "{{sessionId}}",
+                "submit"
+              ]
+            },
+            "description": "Completes the session and returns the generated report payload."
+          }
+        },
+        {
+          "name": "Get Session Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions/{{sessionId}}/report",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions",
+                "{{sessionId}}",
+                "report"
+              ]
+            },
+            "description": "Returns the full practice or exam report with breakdown and reviewed answers."
+          }
+        },
+        {
+          "name": "Get Question Review",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/sessions/{{sessionId}}/questions/{{sessionQuestionId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "sessions",
+                "{{sessionId}}",
+                "questions",
+                "{{sessionQuestionId}}",
+                "review"
+              ]
+            },
+            "description": "Returns the detailed rationale/review payload for one answered question."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Practice - Reports",
+      "item": [
+        {
+          "name": "Get UI Comprehensive Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/ui/comprehensive-report/{{sessionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "ui",
+                "comprehensive-report",
+                "{{sessionId}}"
+              ]
+            },
+            "description": "Returns the UI-ready comprehensive report payload (score, NCLEX message, tabs, detailed analysis, actions)."
+          }
+        },
+        {
+          "name": "Get History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/history?page=1&limit=10&mode=practice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "mode",
+                  "value": "practice"
+                }
+              ]
+            },
+            "description": "Returns completed session history for the History/Report style screens."
+          }
+        },
+        {
+          "name": "Get UI Exam History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/ui/exam-history?page=1&limit=10&mode=practice&search=mock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "ui",
+                "exam-history"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "mode",
+                  "value": "practice"
+                },
+                {
+                  "key": "search",
+                  "value": "mock"
+                }
+              ]
+            },
+            "description": "Returns UI-ready exam history with summary stats, pass labels, and time spent labels."
+          }
+        },
+        {
+          "name": "Get Trends 30 Days",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/trends?period=30d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "30d"
+                }
+              ]
+            },
+            "description": "Returns trend graph, predictive score, milestones, and clinical growth insight for the last 30 days."
+          }
+        },
+        {
+          "name": "Get UI Progress Trends 30 Days",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/ui/progress-trends?period=30d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "ui",
+                "progress-trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "30d"
+                }
+              ]
+            },
+            "description": "Returns UI-ready progress trends (avg accuracy change, diagnostic report, milestones) for 30 days."
+          }
+        },
+        {
+          "name": "Get Trends 90 Days",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/trends?period=90d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "90d"
+                }
+              ]
+            },
+            "description": "Returns trend graph, predictive score, milestones, and clinical growth insight for the last 90 days."
+          }
+        },
+        {
+          "name": "Get UI Progress Trends 90 Days",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/practice/ui/progress-trends?period=90d",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practice",
+                "ui",
+                "progress-trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "90d"
+                }
+              ]
+            },
+            "description": "Returns UI-ready progress trends (avg accuracy change, diagnostic report, milestones) for 90 days."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "topicId",
+      "value": ""
+    },
+    {
+      "key": "difficultyId",
+      "value": ""
+    },
+    {
+      "key": "examId",
+      "value": ""
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    },
+    {
+      "key": "sessionQuestionId",
+      "value": ""
+    }
+  ]
+}

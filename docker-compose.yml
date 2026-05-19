@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: nursesprep-backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    networks:
+      - app-network
+      - supabase_default
+    restart: always
+
+  redis:
+    image: redis:7-alpine
+    container_name: nursesprep-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - app-network
+    restart: always
+
+networks:
+  app-network:
+    driver: bridge
+  supabase_default:
+    external: true
